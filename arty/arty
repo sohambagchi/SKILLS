@@ -20,7 +20,7 @@ project-specific fact lives in the database.
 If this script ever needs to test a project by name, the schema is
 underspecified -- fix the schema, not this file.
 
-See SKILL.md for the schema itself; section references below point into it.
+See SKILL.md for the schema itself.
 """
 import argparse
 import datetime
@@ -525,12 +525,13 @@ MARKER = re.compile(r"\s+(?:—|–|--?)\s*(blocked(?:\s+on)?|details|stages)\s*
 BLOCKED = re.compile(r"\s+(?:—|–|--?)\s*blocked(?:\s+on)?\s*:\s*(.+)$", re.I)
 TAGS = re.compile(r"(?:\s+[#+][a-z][a-z0-9-]*)+$", re.I)
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
+NUMBER = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+")   # docky's `1`, `1.2`, `3.1.4`: a position, not part of the text
 
 # docky's board: a TODO.md whose `##` headings are all column names. Left to
 # right on the page; docky writes them top-down Doing, Review, Next, Backlog.
 # A card is one line:
-#   - [ ] [Category: ]<task> [#tag ...] [+epic] [— stages: a, [b], c] [— details: <link>] [— blocked: <on what>]
-#     - [ ] <subtask>
+#   - [ ] [N ][Category: ]<task> [#tag ...] [+epic] [— stages: a, [b], c] [— details: <link>] [— blocked: <on what>]
+#     - [ ] [N.M ]<subtask>
 BOARD = ("Backlog", "Next", "Doing", "Review")
 CATEGORIES = ("Feature", "Fix", "Investigate", "Evaluate", "Benchmark", "Refactor", "Deprecate")
 CATEGORY = re.compile(r"^(%s)\s*:\s+" % "|".join(CATEGORIES), re.I)
@@ -547,6 +548,12 @@ def git_show(rev, path):
     return p.stdout if p.returncode == 0 else None
 
 
+def numbered(text):
+    """`1.2 Fix: x` -> ("1.2", "Fix: x"). The number goes, so a card renumbered by a move keeps its identity."""
+    m = NUMBER.match(text)
+    return (m.group(1), text[m.end():]) if m else (None, text)
+
+
 def todo_items(text):
     """docky's TODO.md: open items in order with their section and subtasks, and
     how many top-level items are ticked (a ticked subtask is progress, not litter)."""
@@ -559,7 +566,8 @@ def todo_items(text):
         sub = SUBTASK.match(line)
         if sub:
             if last is not None:
-                last.setdefault("subtasks", []).append({"text": sub.group(2), "done": sub.group(1) != " "})
+                num, sub_text = numbered(sub.group(2))
+                last.setdefault("subtasks", []).append({"text": sub_text, "done": sub.group(1) != " "} | ({"num": num} if num else {}))
             continue
         m = TODO_ITEM.match(line)
         if not m:
@@ -568,7 +576,8 @@ def todo_items(text):
             ticked += 1
             last = None
             continue
-        item = {"text": m.group(2), "section": section, "raw": m.group(2)}
+        num, text_ = numbered(m.group(2))
+        item = {"text": text_, "section": section, "raw": text_} | ({"num": num} if num else {})
         b = BLOCKED.search(item["text"])
         if b:
             item["text"], item["blocked"] = item["text"][:b.start()], b.group(1).strip()
@@ -603,7 +612,7 @@ def board_cards(text):
         column = names.get(it["section"].lower())
         if not column:
             continue
-        rest, card = it["raw"], {"column": column}
+        rest, card = it["raw"], {"column": column} | ({"num": it["num"]} if "num" in it else {})
         while True:                      # the markers, in whatever order they were written
             m = MARKER.search(rest)
             if not m:
@@ -1103,11 +1112,11 @@ def cmd_sync(args):
             notes.append("  %-6s maps/%s  (%s)" % ("skip", mid, note))
         if st and st["stale"]:
             deviations.append(("stale", "maps/%s: %s" % (mid, note),
-                               "refresh the exhibit and re-anchor it, or retire it (arty SKILL.md section 8)"))
+                               "refresh the exhibit and re-anchor it, or retire it (arty SKILL.md, Exhibits)"))
     for pid, row in sorted(rows.get("proposals", {}).items()):
         if row.get("status") == "answered":
             deviations.append(("pickup", "proposals/%s answered %r" % (pid, (row.get("answer") or {}).get("choice")),
-                               "implement it, ADR it with docky, flip the row to accepted (arty SKILL.md section 5)"))
+                               "implement it, ADR it with docky, flip the row to accepted (arty SKILL.md, Proposals)"))
 
     with open(synced_path(), "w") as fh:
         json.dump({"digest": docs_digest(root), "snapshot": snap["id"], "at": now()}, fh)
@@ -1195,7 +1204,7 @@ def cmd_due(args):
         return
     reason = ("The project console (%s) is behind this repository. Routine refresh, no judgement "
               "needed: the three reads, `arty sync`, then each batch it prints, passed to write_db "
-              "unchanged (arty SKILL.md section 6). Act only on the deviations sync lists."
+              "unchanged (arty SKILL.md, Refresh). Act only on the deviations sync lists."
               % read_pointer(root).get("console", ".arty"))
     docs = snap_docs(root)
     found = doc_deviations(root, docs, snap_board(docs, snap_versions()))

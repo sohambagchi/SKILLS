@@ -38,6 +38,8 @@ Timestamped filenames: `YYYY-MM-DD-HHMM-<kebab-slug>.md`, time from `date +%Y-%m
 1. **Brevity.** Bullets over prose. No filler, no restating code, no headings for one line of content.
 2. **One home per fact.** Before writing, check whether it already exists. Link instead of repeating.
 3. **Link by filename.** Relative markdown links, e.g. `[2026-09-17-1402-cache-layer](../adr/2026-09-17-1402-cache-layer.md)`.
+4. **No labels.** Don't coin identifiers for decisions, plans, stages, options, challenges, tasks or findings (`C29`, `P2`, `A6`, "Phase 3", "option B"). A reader can't tell one from another, and they say nothing about the thing. Name it by what it is: an ADR or plan by its title or timestamped filename, a task by its text, a stage by what it does. This holds wherever the docs are echoed: reports, code comments, commit messages, artifacts.
+5. **Code comments** are short and precise, and stand on their own. Balance them: a docstring says what a function is for, inline comments only where a line needs it, neither repeating the other. A comment never points at a TODO number, a plan, or an item on some list.
 
 ## ADRs — `docs/adr/`
 
@@ -58,7 +60,7 @@ ADRs are immutable apart from `Status`. To change a decision, write a new ADR an
 
 ## Changelogs — `docs/changelog/`
 
-One file per coherent change set (feature, fix, refactor, session of work). Say what changed, not why. If an ADR covers the reasoning, the entry is just a pointer. Lead with outcomes ("the slice is playable end to end", not "worked on the slice"): where an arty console exists, the newest changelog is its briefing.
+One file per coherent change set (feature, fix, refactor, session of work). Say what changed, not why, and not what comes next: next steps are TODO items. If an ADR covers the reasoning, the entry is just a pointer. Lead with outcomes ("the slice is playable end to end", not "worked on the slice"): where an arty console exists, the newest changelog is its briefing.
 
 ```markdown
 # <Change title>
@@ -73,14 +75,19 @@ One file per coherent change set (feature, fix, refactor, session of work). Say 
 ```markdown
 # TODO
 
-- [ ] <task, one line>
-- [ ] <task> — details: [<file>](todo/<file>)
-- [ ] <task> — blocked: <what or who it waits on>
+- [ ] 1 <task, one line>
+  - [ ] 1.1 <subtask>
+  - [ ] 1.2 <subtask>
+    - [ ] 1.2.1 <step>
+- [ ] 2 <task> — details: [<file>](todo/<file>)
+- [ ] 3 <task> — blocked: <what or who it waits on>
 ```
 
+- Number the items of each list (each section, or each board column) from 1, nesting with dots: `1`, `1.1`, `1.2.4`. The number is a position: renumber when items move or leave, and never cite one anywhere else, since it changes. Refer to a task by its text.
 - Remove finished tasks. The changelog records completion, so don't keep checked items.
 - Mark a task that can't move with `— blocked: <on what>` at the end of its line, and drop the marker when it unblocks.
 - Only create a `docs/todo/<timestamp>-<slug>.md` file if the task can't be captured in a few lines (multi-step plan, specs, repro steps). Default to no detail file.
+- A plan is identified only by its timestamp and title, never a plan number or phase label. When it turns into action, its steps become numbered TODO items (on a board, cards in Next, with subtasks or a `+epic`), each linking the plan file as its details.
 - Delete a detail file when its task is done. Move any decision it contains into an ADR first.
 
 ### Board
@@ -92,18 +99,19 @@ arty console draws it as one. Convert a flat list only when the user asks.
 # TODO
 
 ## Doing
-- [ ] Fix: <task> #<area> — stages: edit, [test]
+- [ ] 1 Fix: <task> #<area> — stages: edit, [test]
 
 ## Review
-- [ ] <task> +<epic> — details: [<file>](todo/<file>)
-  - [x] <subtask>
-  - [ ] <subtask>
+- [ ] 1 <task> +<epic> — details: [<file>](todo/<file>)
+  - [x] 1.1 <subtask>
+  - [ ] 1.2 <subtask>
 
 ## Next
-- [ ] Benchmark: <task> #<area> +<epic> — stages: dev, rebuild, measure — blocked: <other card's text>
+- [ ] 1 Benchmark: <task> #<area> +<epic> — stages: dev, rebuild, measure — blocked: <other card's text>
+- [ ] 2 <task>
 
 ## Backlog
-- [ ] Investigate: <task>
+- [ ] 1 Investigate: <task>
 ```
 
 | Column | A card goes here when |
@@ -114,7 +122,7 @@ arty console draws it as one. Convert a flat list only when the user asks.
 | Backlog | it is an idea, a someday, or a gap nobody has committed to. |
 
 - Write the columns in that order. An empty column's heading may stay or go; any other `##` heading turns the board back into a list.
-- Move a card by moving its line — keep its text, so the console can tell how long it has sat in a column.
+- Move a card by moving its line — keep its text, so the console can tell how long it has sat in a column — and renumber both columns.
 - Starting work moves the card to Doing. Finishing it removes the card, closed as its category says (below); finishing work the user must check moves it to Review instead. Review cards leave when the user confirms.
 - A new task goes to Backlog unless the user committed to it, then Next.
 - Over 3 cards in Doing, or a card stuck 14+ days in Doing (in its current stage, when it has stages), is untidy: move it back to Next, split it, or mark what blocks it.
@@ -122,8 +130,10 @@ arty console draws it as one. Convert a flat list only when the user asks.
 **A card's line**, everything but the task optional:
 
 ```
-- [ ] [Category: ]<task> [#area ...] [+epic] [— stages: ...] [— details: <link>] [— blocked: <on what>]
+- [ ] [N ][Category: ]<task> [#area ...] [+epic] [— stages: ...] [— details: <link>] [— blocked: <on what>]
 ```
+
+- **Number** — the card's position in its column, `1` at the top; subtasks continue it (`2.1`, `2.1.3`).
 
 - **Category** — at most one, as the first word: `Feature`, `Fix`, `Investigate`, `Evaluate`, `Benchmark`, `Refactor`, `Deprecate`. Any other leading word is just text. Set it when the kind of work is clear. It decides how the card closes:
 
@@ -139,9 +149,9 @@ arty console draws it as one. Convert a flat list only when the user asks.
 - **Area tags** — `#area`, lowercase, any number. They group by part of the project and replace topical sections.
 - **Epic** — `+epic`, one per card, for cards that each move through the columns on their own but belong to one larger piece of work. The console shows each epic's progress across the columns.
 - **Subtasks** — checkboxes indented under a card, for steps that never need their own column. They move with the card. Tick them as they finish (the one exception to "remove finished items"), and they leave with the card.
-- **Blocked on another card** — write the start of that card's text (`— blocked: Act-mood post-process`) and the console links the two.
+- **Blocked on another card** — write the start of that card's text (`— blocked: Act-mood post-process`), not its number, and the console links the two.
 - Use a subtask when the step can't move by itself, and an epic when it can. Don't nest cards deeper than that.
-- Converting a flat list: committed items go to Next in their existing order, the rest to Backlog, and anything awaiting the user to Review. Sections become area tags, and a leading verb that is a category becomes one.
+- Converting a flat list: committed items go to Next in their existing order, the rest to Backlog, and anything awaiting the user to Review. Sections become area tags, a leading verb that is a category becomes one, and each column is numbered afresh.
 
 ## Analysis artifacts — `docs/analysis-artifacts/`
 

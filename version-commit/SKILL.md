@@ -52,9 +52,11 @@ git commit --allow-empty -m "[X.Y.0] Start <branch>: <what it will do>"
 ```
 [X.Y.Z] <imperative summary, ≤ 72 chars>
 
-<body: what changed, and why if the summary doesn't say it>
+<body: what this commit did, a few lines to a short paragraph>
 ```
 
-- One coherent change per commit. Don't bundle unrelated work to save a Z.
+- One coherent change per commit, and all of it: the code, its changelog entry, any ADR, and the updated TODO list or board go in together. Don't split the docs into a commit of their own, and don't bundle unrelated work to save a Z.
+- The body says only what the commit did: what behaviour changed, where, and which docs it touched. It is semi-verbose, more than the subject and less than the changelog. Reasoning belongs to the ADR the commit carries, and next steps, open questions and plans stay out unless the user asks for them.
+- Name things by what they are, never by labels (`P2`, `C29`, "phase 3", a TODO number).
 - If the project declares its own version (`package.json`, `pyproject.toml`, `Cargo.toml`, `VERSION`), set it to the same X.Y.Z in the same commit.
 - Commit only when the user asks.

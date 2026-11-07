@@ -426,6 +426,7 @@ border:var(--hairline) solid var(--line-1);box-shadow:var(--shadow-1);min-width:
 .card-k__m{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);align-items:center}
 .card-k__m .chip{font-size:var(--text-micro)}
 .card-k__age{font:400 var(--text-micro)/1.4 var(--font-mono);color:var(--text-subtle);font-variant-numeric:tabular-nums}
+.card-k__n{font:400 var(--text-micro)/1 var(--font-mono);color:var(--text-subtle);font-variant-numeric:tabular-nums}
 button.card-k__age{appearance:none;background:none;border:0;padding:0;cursor:pointer}
 button.card-k__age:hover{color:var(--fg-accent)}
 .card-k__age--stuck{color:var(--warning)}
@@ -1293,6 +1294,11 @@ function bootState() {
 }
 
 /* —— Now —— */
+/* docky's `1.2 <task>`: the number is a position, so it is split off the text a card is known by. */
+function numbered(text) {
+  const m = text.match(/^(\d+(?:\.\d+)*)\.?\s+/);
+  return m ? {num: m[1], text: text.slice(m[0].length)} : {num: null, text: text};
+}
 function todoItems(text) {
   const out = [];
   let section = "";
@@ -1300,7 +1306,7 @@ function todoItems(text) {
     const h = line.match(/^#{2,4}\s+(.*)/);
     if (h) { section = h[1].trim(); return; }
     const m = line.match(/^\s?[-*]\s+\[ \]\s+(.*)/);
-    if (m) out.push({section: section, text: m[1]});
+    if (m) out.push({section: section, text: numbered(m[1]).text});
   });
   return out;
 }
@@ -1327,11 +1333,12 @@ function boardCards(text) {
     const h = line.match(/^##\s+(.*?)\s*#*\s*$/);
     if (h) { col = names[h[1].trim().toLowerCase()]; last = null; return; }
     const sub = line.match(/^\s{2,}[-*]\s+\[([ xX])\]\s+(.*\S)/);
-    if (sub) { if (last) (last.subtasks = last.subtasks || []).push({text: sub[2], done: sub[1] !== " "}); return; }
+    if (sub) { if (last) (last.subtasks = last.subtasks || []).push(Object.assign(numbered(sub[2]), {done: sub[1] !== " "})); return; }
     const m = line.match(/^\s?[-*]\s+\[([ xX])\]\s+(.*\S)/);
     if (!m || !col || m[1] !== " ") { last = null; return; }
-    let rest = m[2];
-    const card = {column: col, tags: []};
+    const n = numbered(m[2]);
+    let rest = n.text;
+    const card = {column: col, tags: [], num: n.num};
     for (let k = MARKER.exec(rest); k; k = MARKER.exec(rest)) {
       const key = k[1].toLowerCase().split(/\s+/)[0];
       if (key === "stages") card.stages = parseStages(k[2]); else card[key] = k[2].trim();
@@ -1396,8 +1403,9 @@ function subtasksHTML(c) {
   const done = subs.filter(x => x.done).length;
   return '<details class="sub"><summary><span class="sub__bar"><span style="width:' + (done / subs.length * 100) + '%"></span></span>' +
     '<span class="card-k__age">' + done + " of " + subs.length + "</span></summary><ul>" +
-    subs.map(x => '<li class="sub__i' + (x.done ? " sub__i--done" : "") + '">' + mdInline(x.text) + "</li>").join("") + "</ul></details>";
+    subs.map(x => '<li class="sub__i' + (x.done ? " sub__i--done" : "") + '">' + numHTML(x) + mdInline(x.text) + "</li>").join("") + "</ul></details>";
 }
+const numHTML = x => x.num ? '<span class="card-k__n">' + esc(x.num) + "</span> " : "";
 function cardHTML(c, b, i) {
   const tags = c.tags.map(t => '<button class="chip" type="button" data-tag="' + esc(t) + '"' + (state.boardTag === t ? ' aria-pressed="true"' : "") + ">#" + esc(t) + "</button>").join("");
   const blocked = c.blocked
@@ -1410,7 +1418,7 @@ function cardHTML(c, b, i) {
     b && c.since !== undefined ? cardAge(c, b) : ""].filter(Boolean).join("");
   return '<div class="card-k' + (c.blocked ? " card-k--blocked" : "") + '"' + (i != null ? ' id="card-' + i + '"' : "") + ">" +
     (c.category ? '<span class="card-k__cat">' + esc(c.category) + "</span>" : "") +
-    '<div class="card-k__t">' + mdInline(c.text) + "</div>" + stagesHTML(c, b) + subtasksHTML(c) +
+    '<div class="card-k__t">' + numHTML(c) + mdInline(c.text) + "</div>" + stagesHTML(c, b) + subtasksHTML(c) +
     (meta ? '<div class="card-k__m">' + meta + "</div>" : "") + "</div>";
 }
 function closedHTML(c) {

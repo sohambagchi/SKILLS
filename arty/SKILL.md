@@ -34,7 +34,7 @@ sync`, write the batches it prints. Judgement comes in only for the **deviations
 sync lists — an answered proposal to act on, a stale map, a changelog that fell
 behind, a TODO list docky's rules say is untidy. No deviations, nothing to decide.
 
-## 1. Layout
+## Layout
 
 ```
 .arty                 tracked pointer: console = <url>, project, schema, docs paths
@@ -42,7 +42,7 @@ behind, a TODO list docky's rules say is untidy. No deviations, nothing to decid
 <exhibit artifacts>   the heavy visuals, registered as rows in the console
 ```
 
-Read `.arty` first. No pointer means no console — offer section 2, don't invent one.
+Read `.arty` first. No pointer means no console — offer Setup, don't invent one.
 The pointer is the only thing arty adds to the repository: live state is never
 mirrored into git, and the console is never the home of an ADR. A repository with a
 console therefore keeps **docky**'s `docs/` tree, whatever its own rules say about
@@ -70,7 +70,7 @@ stale_dir = docs/archive
 long_stages = rebuild, measure
 ```
 
-`long_stages` names the board stages drawn as long (section 4).
+`long_stages` names the board stages drawn as long (see The board).
 
 A named directory that does not exist stops sync; it never reads as zero ADRs. One
 outside `docs/` is shown on the Docs tab too. Only files named
@@ -80,7 +80,7 @@ ADR's status is the first word of its `**Status:**` line, bare or as a list item
 accepted). Its summary is the `**Decision:**` line, else the first paragraph or item
 under `## Decision`.
 
-## 2. Setup
+## Setup
 
 ```sh
 arty page --project "<Project>" > "$SCRATCH/console.html"
@@ -93,7 +93,7 @@ icon `dashboard`. Then:
 arty init --url <console-url>        # writes .arty and the meta/project seed
 ```
 
-`write_db` the seed to `meta/project`, run a refresh (section 6), commit `.arty`,
+`write_db` the seed to `meta/project`, run a refresh (see Refresh), commit `.arty`,
 and offer to pin the console. One console per repository, forever — a second one
 splits the inbox.
 
@@ -101,11 +101,16 @@ splits the inbox.
 republish it to the console's URL: read the artifact first, then publish the new
 output over it. Rows survive a republish.
 
-## 3. Schema
+## Schema
 
 The schema is the contract. The page is generic: every project-specific fact is a
 value in the database, never a branch in the page. `arty check` enforces this
 section.
+
+**Ids are keys, not names.** A row's id, an option's `key` and a claim's id are
+slugs that say what they are (`keep-json`, `cache-hit-rate`), never letters or
+counters (`A`, `P2`, `C29`). Neither the page, nor an exhibit, nor a reply, nor a
+code comment cites one: show the title, label or claim text instead.
 
 ```
 meta/project                   project, schema, remote, created, head   (the seed; sync never writes it)
@@ -113,7 +118,7 @@ meta/project                   project, schema, remote, created, head   (the see
 snapshot/h-<id>                id, parts, bytes, generated_at, head, branch
 snapshot/p-<id>-NNN            id, n, data      a slice of the snapshot's JSON
                                written once by `arty sync`, never updated, never by hand
-                               the JSON carries `briefs` (section 4), `board`, `deviations`,
+                               the JSON carries `briefs` (see The briefing), `board`, `deviations`,
                                and `maps` -- each live map's staleness, {stale, count, by[], commit}
 
 proposals/p-YYYYMMDD-HHMM-slug
@@ -168,7 +173,7 @@ fields once a schema-4 snapshot has a map's state.
 Rows are never deleted or moved to archive them: `status` flips, and the queries
 below are what keep retired rows out of context.
 
-## 4. The briefing
+## The briefing
 
 The briefing is **read, not written**. docky already records each piece of work as
 a changelog and keeps `docs/TODO.md` current, so `arty sync` extracts it:
@@ -195,10 +200,12 @@ lists it as a deviation and the page says so on the briefing.
 
 When `docs/TODO.md` is a board (docky's `## Doing` / `Review` / `Next` / `Backlog`
 headings, nothing else), sync adds `board` to the snapshot, with each card parsed
-from docky's card line (category, stages, area tags, epic, subtasks, details, blocker).
+from docky's card line (number, category, stages, area tags, epic, subtasks, details, blocker).
 The board is read-only, like everything in the snapshot. A card moves when docky moves
 its line.
 
+- **Numbers** (docky's `1`, `1.2`) are drawn as positions. They are not part of a
+  card's text, so renumbering after a move doesn't make it a new card.
 - **Days** come from the committed versions of `TODO.md`. They count days in the
   column, or days in the current stage for a card with stages. A card counts as the same
   card through a move, a small edit, or text added to the end. Uncommitted cards say
@@ -217,7 +224,7 @@ its line.
 The board's constants (`BOARD_WIP`, `BOARD_STUCK_DAYS`, `BOARD_CLOSED_DAYS`,
 `CATEGORIES`, `LONG_STAGES`) are at the top of `arty`'s board section.
 
-## 5. Proposals
+## Proposals
 
 **Filing one never blocks.** File the row, say in the reply that it is waiting,
 state the same assumption the row carries, and carry on with everything that does
@@ -225,6 +232,7 @@ not depend on the answer. Prefer filing a proposal *before* building the part it
 governs.
 
 - Two to four options, each with its real tradeoff, and mark the recommended one.
+  Refer to an option by its label, never "option B".
   A proposal with one option is a notification, not a decision.
 - Put the expensive part in `evidence`: a mermaid graph, a unified diff, the
   numbers. If it needs an interactive page, publish an exhibit and reference it.
@@ -249,10 +257,10 @@ assumption's work before building on the choice.
 Withdraw (`status: withdrawn`, with a one-line reason in `answer.notes`) when the
 question stopped mattering. Never silently delete a proposal the user answered.
 
-## 6. Refresh: routine sync, then deviations
+## Refresh: routine sync, then deviations
 
 Refresh the console **at the end of any session that committed or changed
-`docs/`**, and whenever arty is used. The Stop hook (section 7) holds a session
+`docs/`**, and whenever arty is used. The Stop hook (below) holds a session
 that forgets. The refresh is a function: the same three reads, one command, and then
 its output passed on unchanged. No judgement and no editing in between:
 
@@ -283,7 +291,7 @@ write_db's limits (50 entries, 1 MiB), and their order matters: parts, then the 
 head, then the old snapshot (its head before its parts).
 
 Sync builds the snapshot from git and the working tree's `docs/` (briefings
-included, and any directory `.arty` names — section 1), prints how many dated files
+included, and any directory `.arty` names — see Layout), prints how many dated files
 it read from each record directory and which it passed over, splits the snapshot
 into parts, computes each live map's staleness as `git log <commit>..HEAD --
 <anchors>` (so the page can name the commits that may have invalidated it), and
@@ -296,8 +304,8 @@ once the batches are written. Otherwise each line names what is off and the fix:
 
 | Deviation | Fix |
 |---|---|
-| `pickup` an answered proposal | implement it, ADR it with docky, flip it to `accepted` (section 5) |
-| `stale` a map whose anchors moved | refresh the exhibit and re-anchor it, or retire it (section 8) |
+| `pickup` an answered proposal | implement it, ADR it with docky, flip it to `accepted` (see Proposals) |
+| `stale` a map whose anchors moved | refresh the exhibit and re-anchor it, or retire it (see Exhibits) |
 | `docs` 15+ commits since the last changelog | write the changelog with docky — it is the briefing |
 | `docs` ticked items in `TODO.md` | remove them (docky); the changelog records completion |
 | `docs` a TODO or INDEX link to a missing file | repoint it or drop the line (docky) |
@@ -308,7 +316,7 @@ fixed.
 
 **`arty check` is an audit, not part of the refresh.** It wants a whole dump
 (`read_db db_op=list` of `meta`, `snapshot`, `proposals`, `maps`, `reports`), and
-validates the rows agents wrote against section 3. Run it after writing proposals,
+validates the rows agents wrote against Schema. Run it after writing proposals,
 maps or reports, or when the console looks wrong.
 
 Dump only to sync or audit. For everything else, query — `{"where":[["status","eq","open"]]}`
@@ -320,7 +328,7 @@ against the `maps` and `reports` rows. A published artifact with no row is
 invisible to the next session — register or delete it. A row whose artifact is gone
 is retired.
 
-## 7. The Stop hook
+## The Stop hook
 
 `arty due --hook` makes the refresh hard to forget. It is silent in a repository
 without `.arty`, and silent when HEAD and `docs/` match the last sync. Otherwise it
@@ -334,7 +342,7 @@ Installed once, in the user's Claude Code settings:
 
 Without the hook, `arty due` prints the same reason and exits 1, for any agent.
 
-## 8. Exhibits — maps and reports
+## Exhibits — maps and reports
 
 **Map:** a live picture of how something in the code is — architecture, data flow,
 performance, state of a migration. One per concern, **updated in place at its own
@@ -404,7 +412,7 @@ time, sequence, state change, cause -- and leave it alone when it doesn't.
   for structure you want to label, hit-test and theme. Both honour
   `prefers-reduced-motion`: at zero duration every state must still be reachable.
 
-## 9. Archive and ceilings
+## Archive and ceilings
 
 - Archive by flipping `status` (`retired`, `settled`, `superseded`), never by
   deleting a row. Unpin the artifact. Delete an artifact only when the user says so.
@@ -414,7 +422,7 @@ time, sequence, state change, cause -- and leave it alone when it doesn't.
 - A stale map is refreshed or demoted to a dated report. It is never left stale
   with a fresh-looking page.
 
-## 10. Boundaries
+## Boundaries
 
 - **docky** owns the repository's `docs/` tree and the format of every ADR and
   changelog. arty shows those files on the console and writes nothing under
@@ -427,7 +435,7 @@ time, sequence, state change, cause -- and leave it alone when it doesn't.
 - A project whose own rules forbid a `docs/` tree has no durable home for a decision.
   Say so when accepting a proposal there — don't invent a file the project disallows.
 
-## 11. Commands
+## Commands
 
 `arty` (this directory, Python 3, standard library only, no dependencies). The page
 source is `console.html` beside it.
