@@ -5,4 +5,5 @@
 - version-commit puts the code, changelog, ADR and TODO update in one commit, and its body says only what the commit did.
 - arty requires descriptive slugs for row ids, option keys and claim ids, and never shows them. The console and `arty sync` read card numbers as positions and show them next to the card, so a renumbered card keeps its age.
 - arty's skill and sync output refer to sections by name instead of number.
+- The console no longer numbers proposals ("Decision · № 01") or map and report rows.
 - Rationale: see ADR [names, not labels](../adr/2026-11-07-0134-names-not-labels.md)

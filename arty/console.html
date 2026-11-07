@@ -933,7 +933,7 @@ function proposalCard(p, i) {
   const options = Array.isArray(p.options) ? p.options : [];
   const chosen = answered && p.answer ? options.find(o => o.key === p.answer.choice) : null;
   const head = [
-    '<span class="eyebrow">Decision · № ' + String(i + 1).padStart(2, "0") + "</span>",
+    '<span class="eyebrow">Decision</span>',
     answered
       ? badge("awaiting pickup", "info", {dot: true})
       : badge(p.urgency || "whenever", p.urgency === "blocking" ? "accent" : "neutral", {pulse: p.urgency === "blocking", dot: true})
@@ -1059,7 +1059,7 @@ function mapRow(m, i) {
   const own = isInline(m);
   return (own ? '<div class="row"' : '<a class="row" href="' + esc(m.url || "#") + '" target="_blank" rel="noopener"') +
     ' data-anchors="' + esc(JSON.stringify(m.anchors || [])) + '">' +
-    '<span class="row__i">' + String(i + 1).padStart(2, "0") + "</span>" +
+    '<span class="row__i">·</span>' +
     '<div class="row__main"><span class="row__t">' + esc(m.title || m.id) + (own ? "" : ' <span class="ext">&#8599;</span>') + "</span>" +
     (m.purpose ? '<span class="row__sub">' + esc(m.purpose) + "</span>" : "") +
     (m.anchors && m.anchors.length ? tags(m.anchors) : "") + why + inlineBody(m) + "</div>" +
@@ -1081,7 +1081,7 @@ function renderReports() {
     html.push('<div class="index">' + live.map((r, i) =>
       (r.url ? '<a class="row" href="' + esc(r.url) + '" target="_blank" rel="noopener"' : '<div class="row"') +
       ' data-anchors="' + esc(JSON.stringify(r.anchors || [])) + '">' +
-      '<span class="row__i">' + String(i + 1).padStart(2, "0") + "</span>" +
+      '<span class="row__i">·</span>' +
       '<div class="row__main"><span class="row__t">' + esc(r.title || r.id) + (r.url ? ' <span class="ext">&#8599;</span>' : "") + "</span>" +
       (r.question ? '<span class="row__sub">' + esc(r.question) + "</span>" : "") +
       (r.answer ? md(r.answer) : "") + inlineBody(r) +
