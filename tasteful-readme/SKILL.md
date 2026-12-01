@@ -15,6 +15,8 @@ description: >
 
 The README is a front page for two readers. The first wants to know what the project is and whether it is for them. The second wants to build it. Serve the first reader in the opening screen and the second below it. Every claim has to be true of the code at HEAD.
 
+Work in place on the current branch: no worktree or extra branch. Stage only `README.md`, `assets/readme/` and the docs record, so other uncommitted work stays out of the commit.
+
 ## Order
 
 Keep this order and leave out any section that would be empty:
@@ -26,11 +28,11 @@ Keep this order and leave out any section that would be empty:
 5. **Screenshots** (or **Demo**)
 6. **Install** or **Try it**: for users, without a build
 7. **Develop**: commands grouped by task
-8. **How it's built**: a module map, only when there is more than one module
-9. **Docs**: one pointer to `docs/INDEX.md`
+8. **How it's built**: a module map, only when there is more than one module, ending with the docs pointer
+9. **Docs**: one pointer to `docs/INDEX.md`, only when there is no module map
 10. **Licence**, with third-party credits
 
-Section headings are single plain words. Don't add a table of contents, because the forge generates one. Use the project's spelling (colour/color, licence/license) throughout, headings included.
+Section headings are short and plain, at most three words. Don't add a table of contents, because the forge generates one. Use the project's spelling (colour/color, licence/license) throughout, headings included.
 
 ## Banner and badges
 
@@ -78,8 +80,8 @@ Write a single paragraph of two to four sentences that says what the project is,
 
 ## How it's built, Docs, Licence
 
-- **How it's built:** a list or table of one line per top-level module or directory saying what it owns. Link the ADR index for the reasons. Leave out file trees.
-- **Docs:** one sentence linking `docs/INDEX.md`. Don't summarize the docs in the README.
+- **How it's built:** a list or table of one line per top-level module or directory saying what it owns. Leave out file trees. End with the one sentence linking `docs/INDEX.md`.
+- **Docs:** when there is no module map, one sentence linking `docs/INDEX.md`. Don't summarize the docs in the README.
 - **Licence:** the licence name and a link to `LICENSE`, then one sentence naming each bundled third-party font, library or port with its licence. Say where the full texts ship (for example an About screen).
 
 ## Say each thing once
