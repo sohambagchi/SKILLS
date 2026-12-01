@@ -12,6 +12,7 @@
 
 ## Changes
 
+- [2026-11-30-2210-tasteful-readme-skill](changelog/2026-11-30-2210-tasteful-readme-skill.md) — a skill for README front pages, built on blot's
 - [2026-11-30-2118-android-emu-and-use-depot-skills](changelog/2026-11-30-2118-android-emu-and-use-depot-skills.md) — skills for the Android emulator flake and for shipping apps through depot
 - [2026-11-07-0134-names-not-labels](changelog/2026-11-07-0134-names-not-labels.md) — docs, comments and commits name things; TODO lists are numbered by position
 - [2026-10-20-1116-docs-tree-and-stale-deadline](changelog/2026-10-20-1116-docs-tree-and-stale-deadline.md) — the repository keeps its own decisions; stale maps get 30 days
