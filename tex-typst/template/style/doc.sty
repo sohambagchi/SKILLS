@@ -1,0 +1,37 @@
+% Compact layout: letter, 0.75in margins, 10pt Libertinus, block paragraphs,
+% unnumbered run-tight headings, numeric citations. Mirrors style/doc.typ.
+\ProvidesPackage{style/doc}
+\RequirePackage[letterpaper,margin=0.75in]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{libertinus}
+\RequirePackage{microtype}
+\RequirePackage{enumitem}
+\RequirePackage[numbers,sort&compress]{natbib}
+\RequirePackage{graphicx}
+\RequirePackage[hidelinks]{hyperref}
+
+\setlength\parindent{0pt}
+\setlength\parskip{4pt plus 1pt}
+\setlist{nosep,leftmargin=1.5em}
+
+\setcounter{secnumdepth}{0}
+\renewcommand\section{\@startsection{section}{1}{\z@}{6pt plus 2pt}{1pt}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{5pt plus 2pt}{1pt}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{4pt plus 1pt}{1pt}{\normalfont\normalsize\bfseries\itshape}}
+
+\newcommand\doctitle[1]{{\centering\Large\bfseries #1\par}\vspace{2pt}}
+% Author for the page header: \docauthor{name}{affiliation} anywhere in the body.
+\newcommand\@docauthorline{}
+\newcommand\docauthor[2]{\gdef\@docauthorline{#1\hfill #2}\ignorespaces}
+\def\ps@doc{\def\@oddhead{\small\@docauthorline}\let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\thepage\hfil}\let\@evenfoot\@oddfoot}
+\pagestyle{doc}
+\setlength\headsep{14pt}
+
+% Captions: small and centered, as in style/doc.typ.
+\renewcommand\@makecaption[2]{\vskip\abovecaptionskip{\small\centering #1: #2\par}\vskip\belowcaptionskip}
+
+\bibliographystyle{IEEEtran}
+\renewcommand\bibsection{\section{References}}
+\renewcommand\bibfont{\small}
+\setlength\bibsep{1pt}

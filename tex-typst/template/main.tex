@@ -1,0 +1,27 @@
+\documentclass[10pt]{article}
+\usepackage{style/doc}
+
+\begin{document}
+
+\docauthor{Author Name}{Affiliation}
+\doctitle{Document Title}
+
+\subsection{Introduction}
+
+Write in either \texttt{main.typ} or \texttt{main.tex}, then run \texttt{make update} to carry the
+change to the other. \textbf{Bold}, \textit{italic}, lists, citations \cite{example}, footnotes\footnote{Like this one.},
+and references to figures such as Figure~\ref{fig-example} survive the round trip.
+
+\begin{itemize}
+  \item A list item
+  \item Another, with math: $x \leq y$
+\end{itemize}
+
+%typ: // typst-only
+%typ: #import "figs/example-figure.typ" as example
+%typ: #figure(example.fig, kind: image, caption: [One Typst source draws the figure for both builds.]) <fig-example>
+%typ: // end typst-only
+\input{figs/figures} % tex-only
+
+\bibliography{bib/references}
+\end{document}

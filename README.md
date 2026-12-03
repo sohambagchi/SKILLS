@@ -12,13 +12,14 @@ Personal agent skills. One skill per directory, each loadable alone, all composa
 | [code-comments](code-comments/SKILL.md) | Decides what code needs a comment, what doesn't, how long the comment should be, and when an explanation is too big for a comment and belongs in a document instead. |
 | [docky](docky/SKILL.md) | Maintains a project's `docs/` tree: timestamped ADRs, changelogs and analysis reports, plus TODO, index and a stale archive, kept brief and non-overlapping. |
 | [experiment-infrastructure](experiment-infrastructure/SKILL.md) | Builds experiment infrastructure tailored to a project: self-contained timestamped results with provenance, raw-first parsing, validity, resumable runs, safe reuse, and plotting conventions. No framework; each project gets its own. |
+| [tex-typst](tex-typst/SKILL.md) | Sets up and maintains a document that builds from both LaTeX and Typst: a nix flake with a minimal TeX Live and Typst, a Makefile, a converter that keeps `main.tex` and `main.typ` in step (`make update`), Typst figures shared by both builds, and a cold-build benchmark of the two compilers (`make compare`). Includes `template/`, which is copied into each project. |
 | [use-nix](use-nix/SKILL.md) | Uses `flake.nix` whenever possible; if nix is missing, says so and offers the Determinate Systems installer. |
 | [version-commit](version-commit/SKILL.md) | Numbers every commit `[X.Y.Z]` in the subject: Z per commit, Y per branch, X on convergence, 1.0.0 at MVP. |
 | [caveman](caveman/skills/caveman/SKILL.md) | Upstream submodule ([JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman)). Terse output mode; cuts tokens, keeps technical substance. |
 
 ## Rules
 
-- **Layout:** `<skill-name>/SKILL.md` plus optional helper scripts (and their `requirements.txt`). Nothing else in a skill directory.
+- **Layout:** `<skill-name>/SKILL.md` plus optional helper scripts (and their `requirements.txt`), or a `template/` of files the skill copies into projects. Nothing else in a skill directory.
 - **No extra docs:** Outside skill directories, the only markdown is this README and the `docs/` tree **docky** owns — every project keeps one so decisions have a durable home in git ([ADR](docs/adr/2026-10-20-1114-every-project-keeps-a-docs-tree.md)). No `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, loose notes, or per-skill READMEs.
 - **Concise:** A `SKILL.md` has frontmatter (`name`, `description`) and the minimum instructions needed. No background, rationale, or examples unless the skill fails without them.
 - **Description shape:** The `description` says in the third person what the skill does, then `Use when <situations>.`, then `Triggers: <phrases a user would say>.` The index entry above reuses the first part.
